@@ -1,13 +1,15 @@
 #!/bin/sh
 # Запрещает пушить в основную ветку коммиты, которые добавляют или изменяют
-# файлы в external/ (внешние отчёты и обработки) или extensions/ (расширения).
-# Удаление файлов и README.md этих каталогов разрешены.
+# файлы в каталогах из .githooks/protected-paths (выгрузки конфигурации,
+# расширений и внешних обработок). Удаление файлов и README.md этих каталогов
+# разрешены.
 #
 # Подключение (один раз на клон):  git config core.hooksPath .githooks
 # Обойти в исключительном случае:   git push --no-verify
 
 protected_branches="refs/heads/master refs/heads/main"
 zero=$(git hash-object --stdin </dev/null | tr '0-9a-f' '0')
+hooks=$(dirname "$0")
 
 status=0
 
@@ -26,10 +28,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 		range="$remote_sha..$local_sha"
 	fi
 
-	files=$(git -c core.quotepath=off log --format= --name-only --diff-filter=ACMRT $range -- external/ extensions/ ':(exclude)external/README.md' ':(exclude)extensions/README.md' | sort -u)
+	files=$(sh "$hooks/protected-files.sh" $range)
 
 	if [ -n "$files" ]; then
-		echo "pre-push: в ${remote_ref#refs/heads/} нельзя добавлять выгрузки из external/ и extensions/:" >&2
+		echo "pre-push: в ${remote_ref#refs/heads/} нельзя добавлять выгрузки из каталогов .githooks/protected-paths:" >&2
 		echo "$files" | sed 's/^/  /' >&2
 		echo "Уберите эти файлы из коммитов (git rm --cached ...) или пушьте в другую ветку." >&2
 		status=1

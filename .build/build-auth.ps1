@@ -9,7 +9,7 @@ function Read-BuildParameters {
     }
 
     $parameters = @{}
-    $supportedKeys = @('username', 'password', 'platform', 'configuration', 'extension', 'external', 'infobase')
+    $supportedKeys = @('username', 'password', 'platform', 'configuration', 'extension', 'external', 'infobase', 'conf', 'conf_name', 'conf_source', 'conf_source_branch', 'repository', 'repository_user', 'repository_password', 'repository_platform')
     foreach ($line in Get-Content -LiteralPath $Path -Encoding UTF8) {
         if ([string]::IsNullOrWhiteSpace($line) -or $line -match '^\s*#') {
             continue

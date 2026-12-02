@@ -1,0 +1,14 @@
+# Откуда проект получает обновления 1c-dev-starter (.build/starter-update.ps1).
+# source и branch — репозиторий стартера; mode и commit заполняются при настройке проекта.
+# mode: configuration («Конфигурация в main»), extensions («Расширения и обработки»), full («Конфигурация в ветках»).
+# conf_storage: только для mode: extensions — где лежит выгрузка конфигурации: worktree (ветки conf/*
+#   в worktree, по умолчанию) или local (игнорируемый Git каталог ./conf).
+# commit: последний просмотренный коммит стартера.
+# exclude: пути проекта через запятую (маски), которые проекту не нужны и не предлагаются при обновлении,
+#   например "extensions/*, .build/build-cfe.ps1".
+source: "https://github.com/rchntrl/1c-dev-starter.git"
+branch: "main"
+mode: ""
+conf_storage: ""
+commit: ""
+exclude: ""

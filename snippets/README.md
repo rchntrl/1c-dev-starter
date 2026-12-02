@@ -36,3 +36,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\snippets\ТестВо�
 ```powershell
 node .\snippets\ОбъектыТолькоПолныеПрава.js conf > only-full-rights.md
 ```
+
+В режимах с ветками `conf/*` передайте путь к выгрузке в worktree:
+
+```powershell
+node .\snippets\ОбъектыТолькоПолныеПрава.js ..\<репо>-conf\ZUP_3.1.30.100\conf > only-full-rights.md
+```

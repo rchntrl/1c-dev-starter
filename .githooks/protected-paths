@@ -1,0 +1,5 @@
+# Каталоги, выгрузки из которых нельзя добавлять в основную ветку (по одному на строку).
+# README.md каждого каталога разрешён. Читают .githooks/pre-push и .github/workflows/no-external.yml.
+conf/
+extensions/
+external/

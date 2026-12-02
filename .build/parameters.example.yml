@@ -6,4 +6,19 @@
 # configuration: "1Cv8"
 # extension: "GS"
 # external: "MyProcessor"
+# Только режимы с ветками conf/* («Расширения и обработки», «Конфигурация в ветках»): активная выгрузка конфигурации —
+# worktree ветки conf/<имя_версия> в ../<репо>-conf/<имя_версия>. При выгрузке в ./conf (режим «Расширения
+# и обработки» с conf_storage: local) conf и conf_name не задаются.
+# conf: "ZUP_3.1.30.100"
+# Короткое имя конфигурации для веток conf/<conf_name>_<версия> (conf-dump.ps1, conf-import.ps1).
+# conf_name: "ZUP"
+# Источник для conf-import.ps1: репозиторий проекта в режиме «Конфигурация в main» и его ветка.
+# conf_source: "https://github.com/org/zup-config.git"
+# conf_source_branch: "main"
+# Хранилище 1С для conf-dump.ps1 (infobase — отдельная копия: -Bind заменяет её конфигурацию).
+# repository: 'tcp://server/zup'
+# repository_user: "Разработчик"
+# repository_password: "Пароль"
+# Версия платформы сервера хранилища, если отличается от platform (клиент должен совпадать с сервером).
+# repository_platform: "8.3.17.1549"
 # infobase: 'Srvr="server";Ref="base";'

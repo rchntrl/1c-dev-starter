@@ -4,7 +4,7 @@
 *.erf
 .build/*
 !.build/README.md
-!.build/build-*.ps1
+!.build/*.ps1
 !.build/parameters.example.yml
 .build/parameters.yml
 conf/*

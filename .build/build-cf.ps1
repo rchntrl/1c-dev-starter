@@ -1,6 +1,7 @@
 param(
     [string]$Configuration,
-    [string]$Platform
+    [string]$Platform,
+    [string]$Conf
 )
 
 $ErrorActionPreference = 'Stop'
@@ -18,7 +19,16 @@ $root = Split-Path -Parent $PSScriptRoot
 $designer = "C:\Program Files (x86)\1cv8\$Platform\bin\1cv8.exe"
 $infobase = Join-Path $PSScriptRoot 'ib'
 $infobaseArguments = Get-DesignerInfobaseArguments -Parameters $buildParameters -DefaultPath $infobase
-$source = Join-Path $root 'conf'
+if ([string]::IsNullOrWhiteSpace($Conf)) {
+    $Conf = $buildParameters['conf']
+}
+# With Conf (modes with conf/* branches): dump from the worktree ../<repo>-conf/<Conf>.
+# Without Conf ("configuration in main" mode): dump in conf/ of this repository.
+$source = if ([string]::IsNullOrWhiteSpace($Conf)) {
+    Join-Path $root 'conf'
+} else {
+    Join-Path (Join-Path (Join-Path (Split-Path -Parent $root) "$(Split-Path -Leaf $root)-conf") $Conf) 'conf'
+}
 $logs = Join-Path $PSScriptRoot 'logs'
 $dumpInfo = Join-Path $source 'ConfigDumpInfo.xml'
 $dumpInfoBackup = Join-Path $PSScriptRoot 'ConfigDumpInfo.xml.bak'

@@ -1,7 +1,7 @@
 # Запрещает вливать в основную ветку коммиты, которые добавляют или изменяют
-# файлы в external/ (внешние отчёты и обработки) или extensions/ (расширения).
-# Удаление файлов и README.md этих каталогов разрешены. Серверная пара к хуку
-# .githooks/pre-push.
+# файлы в каталогах из .githooks/protected-paths (выгрузки конфигурации,
+# расширений и внешних обработок). Удаление файлов и README.md этих каталогов
+# разрешены. Серверная пара к хуку .githooks/pre-push.
 
 name: no-external
 
@@ -17,15 +17,18 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Проверить, что PR не добавляет выгрузки расширений и обработок
+      - name: Проверить, что PR не добавляет выгрузки в закрытые каталоги
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          files=$(git -c core.quotepath=off log --format= --name-only --diff-filter=ACMRT "$BASE_SHA..$HEAD_SHA" -- external/ extensions/ ':(exclude)external/README.md' ':(exclude)extensions/README.md' | sort -u)
+          # Список каталогов и скрипт берутся из базовой ветки, чтобы PR не мог их ослабить.
+          git show "$BASE_SHA:.githooks/protected-files.sh" > "$RUNNER_TEMP/protected-files.sh" 2>/dev/null || cp .githooks/protected-files.sh "$RUNNER_TEMP/protected-files.sh"
+          git show "$BASE_SHA:.githooks/protected-paths" > "$RUNNER_TEMP/protected-paths" 2>/dev/null || rm -f "$RUNNER_TEMP/protected-paths"
+          files=$(sh "$RUNNER_TEMP/protected-files.sh" "$BASE_SHA..$HEAD_SHA")
 
           if [ -n "$files" ]; then
-            echo "::error::В ${GITHUB_BASE_REF} нельзя добавлять выгрузки из external/ и extensions/:"
+            echo "::error::В ${GITHUB_BASE_REF} нельзя добавлять выгрузки из каталогов .githooks/protected-paths:"
             echo "$files" | sed 's/^/  /'
             echo "Уберите эти файлы из коммитов (git rm --cached ...)."
             exit 1
