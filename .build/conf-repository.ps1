@@ -296,8 +296,17 @@ try {
     foreach ($object in ($objects.Values | Where-Object Status -NE 'D')) {
         foreach ($path in @($object.Descriptor) + $object.Files) {
             $full = Join-Path $source ($path -replace '/', '\')
-            if ((Test-Path -LiteralPath $full -PathType Leaf) -and -not $loadFiles.Contains($full)) {
+            # Форма загружается целиком по её Ext\Form.xml (модуль и картинки из Ext\Form\ — вместе с ним);
+            # сами файлы из Ext\Form\ в списке платформа не принимает
+            # («Неизвестный объект метаданных ...Form.<Имя>.Ext»).
+            if ($full -notmatch '\\Ext\\Form\\' -and (Test-Path -LiteralPath $full -PathType Leaf) -and -not $loadFiles.Contains($full)) {
                 $loadFiles.Add($full)
+            }
+            if ($full -match '^(.*\\Ext)\\Form\\') {
+                $formFile = "$($Matches[1])\Form.xml"
+                if ((Test-Path -LiteralPath $formFile -PathType Leaf) -and -not $loadFiles.Contains($formFile)) {
+                    $loadFiles.Add($formFile)
+                }
             }
         }
     }
@@ -307,7 +316,10 @@ try {
     $filesFile = Join-Path $logs 'conf-repository-files.txt'
     Write-ObjectsFile -Path $lockFile -Names $lockNames
     Write-ObjectsFile -Path $commitFile -Names $commitNames
-    [IO.File]::WriteAllLines($filesFile, [string[]]$loadFiles, (New-Object Text.UTF8Encoding $true))
+    # В -listFile — пути относительно каталога выгрузки.
+    $sourcePrefix = $source.TrimEnd('\') + '\'
+    $listLines = [string[]]($loadFiles | ForEach-Object { $_.Substring($sourcePrefix.Length) -replace '\\', '/' })
+    [IO.File]::WriteAllLines($filesFile, $listLines, (New-Object Text.UTF8Encoding $true))
 
     Write-Host ''
     Write-Host "Changed objects ($($objects.Count)):"
@@ -420,7 +432,7 @@ try {
         }
         Write-Host "Loading $($loadFiles.Count) file(s) from $source"
         $rc = Invoke-Designer -Designer $designer -Log (Join-Path $logs 'conf-repository-load.log') -Arguments (
-            $designerArguments + @('/LoadConfigFromFiles', $source, '-listFile', $filesFile, '-partial', '-updateConfigDumpInfo'))
+            $designerArguments + $repositoryArguments + @('/LoadConfigFromFiles', $source, '-listFile', $filesFile, '-partial', '-updateConfigDumpInfo'))
         if ($rc -ne 0) { exit $rc }
         Write-Host '[OK] Loaded'
     }
